@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>エマの なんで？？ けいこ</title>
+<meta name="claude:search" content="小学1年生の漢字と算数の総復習アプリ。1問ずつ、画面に指やペンで書くか、紙に書いて、お手本と見くらべて自分で丸をつける。「なんで？？」を開くと幕や花ふぶきが出て、漢字の成り立ちや形のひみつが絵で分かる。練習するほど主役のエマが学園生からスターに育つ。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a3234f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="エマ"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header>
+  <button id="menu" aria-label="メニュー"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <button id="me" aria-label="エマの いまの すがた"><span id="meFace"></span><span class="ring"><i id="meBar"></i></span></button>
+  <p id="now"></p>
+  <button id="stop">やめる</button>
+</header>
+<main id="card" data-step="kaku">
+  <section id="ask"><div id="sen"></div><button id="yomu" aria-label="もんだいを よむ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path d="M16 9q2.5 3 0 6M18.5 6.5q5 5.5 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></section>
+  <nav id="masu" aria-label="こたえの マス"></nav>
+  <section id="work">
+    <div id="pad"><p id="padSay"></p></div>
+    <div id="paper" hidden></div>
+    <div id="kurabe" hidden></div>
+  </section>
+  <div id="butai" aria-hidden="true"></div>
+  <section id="talk" aria-live="polite"><div id="who"></div><p id="say"></p></section>
+  <section id="btn"></section>
+  <p id="peek"></p>
+</main>
+<div id="sheet" hidden><div id="sheetBox" role="dialog" aria-modal="true" tabindex="-1"><button id="close" aria-label="とじる">とじる</button><div id="body"></div></div></div>
+<div id="fx" aria-hidden="true"></div>
+<script src="strokes.js"></script><script src="judge.js"></script><script src="data.js"></script><script src="art.js"></script><script src="stars.js"></script><script src="naze.js"></script><script src="sansu.js"></script><script src="pad.js"></script><script src="fx.js"></script><script src="app.js"></script>
+</body></html>
