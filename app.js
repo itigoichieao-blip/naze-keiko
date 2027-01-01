@@ -12,7 +12,9 @@ let hard=0,late=[],lateN=0;
 /* その日に はじめて来たら、ひかりが 3つ。休んでも へらない */
 soon=Array.isArray(S.soon)?S.soon:[];cnt=S.cnt||0;
 let today=dayOf();function newDay(){today=dayOf();if(S.day!==today){soon=[];lateN=0;loadLate();const first=!S.day;S.day=today;S.got={};if(!first)S.p+=3;save()}}
-newDay();FX.sound(S.snd);
+newDay();
+/* 音と声の オン・オフ。上の おんぷの ボタンと、おうちの ひとへ の 両方から */
+function oto(x){S.snd=x;FX.sound(x);const b=$('oto');b.setAttribute('aria-pressed',x);b.setAttribute('aria-label',x?'おと：あり':'おと：なし')}oto(S.snd);
 
 /* ---- つぎに出す 1問を えらぶ ---- */
 function loadLate(){late=ALL.filter(q=>{const r=S.q[q.id];return r&&r.due&&r.due<=today}).sort((a,b)=>S.q[a.id].due<S.q[b.id].due?-1:1).map(q=>({id:q.id,c:S.q[q.id].c||null,f:'late'}))}loadLate();
@@ -168,13 +170,13 @@ function adult(){const no=Q.filter(x=>S.q[x.id]?.m),mno=M.filter(x=>S.q[x.id]?.m
   <div class="row"><button id="aS"></button><button id="aR">記録を消して最初から</button></div>
   <h3>記録と、使った素材</h3><p>記録はこの端末の中だけに残ります。どこにも送りません。別の端末とは、つながりません。</p>
   <p>書き順の線：<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>（© Ulrich Apel、<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>、使う字だけ抜き出し）。文字：Klee One、Zen Maru Gothic（SIL Open Font License 1.1）。絵は自作です。</p></div>`);
-  const s=()=>$('aS').textContent=S.snd?'音：あり':'音：なし';s();$('aS').onclick=()=>{S.snd=!S.snd;FX.sound(S.snd);save();s()};
+  const s=()=>$('aS').textContent=S.snd?'音：あり':'音：なし';s();$('aS').onclick=()=>{oto(!S.snd);save();s()};
   let n=0;$('aR').onclick=()=>{if(!n++){$('aR').textContent='本当に消す（もう一度押す）';return}try{localStorage.removeItem(KEY)}catch{}location.reload()}}
 function oyasumi(){stashNow();save();sheet(`<div class="grow">${STARS.scene(S.p,'joy')}<h2>きょうも ありがとう！</h2><p>ここまでの ぶんは、ちゃんと のこってるよ。\nまた つづきから あそぼうね。</p></div>`,null,'つづける')}
 /* 20ぷん つづいたら、1かいだけ きゅうけいを すすめる */
 let t0=Date.now(),tl=Date.now(),told=false;function rest(){const n=Date.now();if(n-tl>6e5)t0=n;tl=n;if(!told&&n-t0>12e5){told=true;sheet(`<div class="grow">${STARS.TEAM[2][1]().replace('<svg','<svg style="max-width:200px;margin:auto"')}<h2>めと てを、やすめよう</h2><p>とおくを みて、ゆびを ぐーぱー。\nつづけても、おしまいでも いいよ。</p><button class="big" id="ok">つづける</button><button id="bye" style="width:100%">きょうは おしまい</button></div>`);$('ok').onclick=shut;$('bye').onclick=oyasumi}}
 
-pad=PAD($('pad'));$('menu').onclick=menu;$('me').onclick=()=>{stashNow();stage()};$('stop').onclick=oyasumi;$('yomu').onclick=()=>FX.say(q.t==='m'?(q.y||$('sen').textContent):plain(betsu()?BETSU[cur.c][0]:q.q));
+pad=PAD($('pad'));$('menu').onclick=menu;$('me').onclick=()=>{stashNow();stage()};$('stop').onclick=oyasumi;$('oto').onclick=()=>{oto(!S.snd);save();if(S.snd)FX.play.hai()};$('yomu').onclick=()=>!S.snd?say(0,'いまは おとなし だよ。\nうえの おんぷを おすと、よめるよ。'):FX.say(q.t==='m'?(q.y||$('sen').textContent):plain(betsu()?BETSU[cur.c][0]:q.q));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)shut()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 if(S.test?.f==='mite')testCheck(0);else if(S.test){const id=Q[S.test.i].id;if(S.ink?.id===id){inks=S.ink.k;show({id},true)}else show({id})}else if(S.cur&&byId[S.cur.id]&&S.cur.f!=='ok'){const r=S.q[S.cur.id];if(r?.s&&r.d===today&&S.cur.f!=='soon'){cnt++;const x=choose(cnt,S.cur.id);take(x);show(x)}else{late=late.filter(x=>x.id!==S.cur.id);if(S.ink?.id===S.cur.id&&S.ink.f===S.cur.f){inks=S.ink.k;show(S.cur,true)}else show(S.cur)}}else{cnt++;const x=choose(cnt);take(x);show(x)}
