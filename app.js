@@ -122,8 +122,8 @@ function maru(){if(busy)return;busy=true;const r=rec(q.id),was=r.m,old=r.ms;r.s=
   say(pick([0,1,2]),`<b>${pick(['すてき！','はなまる！','いいね！','きれいに かけたね！','その ちょうし！'])}</b>`,'joy');
   setTimeout(()=>{h.remove();$('btn').inert=false;if(tomo)nakama(tomo,()=>up?grow(go):go());else up?grow(go):go()},820)}
 const hana=`<svg viewBox="-60 -60 120 120" opacity=".92">${Array.from({length:8},(_,i)=>`<path d="M-13-40Q0-62 13-40" transform="rotate(${i*45})" fill="none" stroke="#e0527f" stroke-width="5" stroke-linecap="round"/>`).join('')}<circle r="40" fill="none" stroke="#e0527f" stroke-width="5"/><path d="M0 0q8-8 14 2t-8 18-28-4 0-36 40 2" fill="none" stroke="#e0527f" stroke-width="5" stroke-linecap="round"/></svg>`;
-function go(){if(S.test){testCheck(1);return}$('card').classList.add('out');delete kaki[kk(cur)];setTimeout(()=>{const l=saigo();if(l){const k=kaki[kk(l)];newDay();hp=hi.length-1;next=null;if(k)inks=k;show(l,!!k);rest();return}cnt++;newDay();const a=nameOf[q?.id],x=next&&byId[next.id]&&next.id!==q?.id?next:choose(cnt,q?.id);take(x);next=null;show(x);
-  const b=nameOf[x.id];if(a&&b&&a!==b&&!x.f)say(0,`つぎは「${b}」の じだよ！`,'joy');rest()},FX.calm()?0:230)}
+function go(){if(S.test){testCheck(1);return}$('card').classList.add('out');delete kaki[kk(cur)];setTimeout(()=>{const l=saigo();if(l){const k=kaki[kk(l)];newDay();hp=hi.length-1;next=null;if(k)inks=k;show(l,!!k);return}cnt++;newDay();const a=nameOf[q?.id],x=next&&byId[next.id]&&next.id!==q?.id?next:choose(cnt,q?.id);take(x);next=null;show(x);
+  const b=nameOf[x.id];if(a&&b&&a!==b&&!x.f)say(0,`つぎは「${b}」の じだよ！`,'joy')},FX.calm()?0:230)}
 
 /* もうすこし。こつを1つ見て、なぞって、じぶんで 1かい かけて おわる */
 function mou(){if(busy)return;const c=cells[focus].c,r=rec(q.base||q.id);if(!r.m||r.ms!==today){r.m=1;r.ms=today;r.c=isK(c)?c:null}r.due=after(1);r.d=today;if(!r.s)r.s=1;hard++;
@@ -186,8 +186,6 @@ function adult(){const no=Q.filter(x=>S.q[x.id]?.m),mno=M.filter(x=>S.q[x.id]?.m
   const s=()=>$('aS').textContent=S.snd?'音：あり':'音：なし';s();$('aS').onclick=()=>{oto(!S.snd);save();s()};
   let n=0;$('aR').onclick=()=>{if(!n++){$('aR').textContent='本当に消す（もう一度押す）';return}try{localStorage.removeItem(KEY)}catch{}location.reload()}}
 function oyasumi(){stashNow();save();sheet(`<div class="grow">${STARS.scene(S.p,'joy')}<h2>きょうも ありがとう！</h2><p>ここまでの ぶんは、ちゃんと のこってるよ。\nまた つづきから あそぼうね。</p></div>`,null,'つづける')}
-/* 20ぷん つづいたら、1かいだけ きゅうけいを すすめる */
-let t0=Date.now(),tl=Date.now(),told=false;function rest(){const n=Date.now();if(n-tl>6e5)t0=n;tl=n;if(!told&&n-t0>12e5){told=true;sheet(`<div class="grow">${STARS.TEAM[2][1]().replace('<svg','<svg style="max-width:200px;margin:auto"')}<h2>めと てを、やすめよう</h2><p>とおくを みて、ゆびを ぐーぱー。\nつづけても、おしまいでも いいよ。</p><button class="big" id="ok">つづける</button><button id="bye" style="width:100%">きょうは おしまい</button></div>`);$('ok').onclick=shut;$('bye').onclick=oyasumi}}
 
 pad=PAD($('pad'));$('menu').onclick=menu;$('me').onclick=()=>{stashNow();stage()};$('stop').onclick=oyasumi;$('mae').onclick=()=>move(-1);$('saki').onclick=()=>move(1);$('oto').onclick=()=>{oto(!S.snd);save();if(S.snd)FX.play.hai()};$('yomu').onclick=()=>!S.snd?say(0,'いまは おとなし だよ。\nうえの おんぷを おすと、よめるよ。'):FX.say(q.t==='m'?(q.y||$('sen').textContent):plain(betsu()?BETSU[cur.c][0]:q.q));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)shut()});

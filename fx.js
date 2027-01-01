@@ -3,7 +3,7 @@ self.FX=(()=>{
   const $=i=>document.getElementById(i),N=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ac=null,on=true,k=0;
   // iPad：消音モードでも鳴らす（playback）。ほかのアプリから戻ると interrupted で止まるので、running 以外は動かし直す
-  const ctx=()=>{try{if(!ac){try{navigator.audioSession.type='playback'}catch{}ac=new(self.AudioContext||self.webkitAudioContext)()}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}catch{return null}};
+  const ctx=()=>{try{if(!ac){try{navigator.audioSession.type='playback'}catch{}ac=new(self.AudioContext||self.webkitAudioContext)()}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}catch{return null}},renew=()=>{const o=ac;ac=null;try{o?.close()?.catch(()=>{})}catch{}};
   const tone=(f,t,d=.25,v=.12,type='sine')=>{if(!on)return;try{const ac=ctx(),o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch{}};
   const play={hai:()=>[523,659,784].forEach((f,i)=>tone(f,i*.07)),maru:()=>[659,784,1047].forEach((f,i)=>tone(f,i*.08,.35)),maku:()=>{[392,440,494,523,587,659,784].forEach((f,i)=>tone(f,i*.06,.3,.08,'triangle'));tone(1047,.5,.7,.1)},wow:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i*.09,.5,.1)),sodatsu:()=>[523,523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.6,.12,'triangle')),tap:()=>tone(880,0,.08,.05)};
   const S=(c,s=1)=>`<svg viewBox="-14 -14 28 28" style="--s:${s}">${STARS.spark(0,0,1,c)}</svg>`,F=c=>`<svg viewBox="-14 -16 28 32">${STARS.flower(0,0,1,c)}</svg>`;
@@ -17,5 +17,5 @@ self.FX=(()=>{
   function kira(box,n=10){if(calm())return;const d=document.createElement('div');d.className='kira';d.innerHTML=N(n,i=>`<b style="left:${(i*41+6)%92}%;top:${(i*29+4)%88}%;animation-delay:${(i%5)*.08}s">${i%3?S(['#ffd65c','#ff9dbb'][i%2]):F('#ffb1c8')}</b>`);box.append(d);setTimeout(()=>d.remove(),1500)}
   let v=null;const pick=()=>{try{const a=speechSynthesis.getVoices().filter(x=>/^ja/i.test(x.lang));v=a.find(x=>/kyoko|o-ren|nanami|google/i.test(x.name))||a[0]||null}catch{}};
   try{pick();speechSynthesis.onvoiceschanged=pick}catch{}
-  const say=t=>{if(!on)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(v)u.voice=v;u.rate=.85;u.onstart=()=>BGM.quiet(true);u.onend=u.onerror=()=>BGM.quiet(false);speechSynthesis.speak(u)}catch{}};
-  return{ctx,play,open,kira,say,hush(){try{speechSynthesis.cancel()}catch{}},sound(x){on=x;if(!x)this.hush();BGM.sound(x)},calm}})();
+  let yomi=null;const say=t=>{if(!on)return;try{speechSynthesis.cancel();const u=yomi=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(v)u.voice=v;u.rate=.85;u.onstart=()=>BGM.quiet(2500+t.length*300);u.onend=u.onerror=()=>{if(yomi===u)BGM.quiet(0)};speechSynthesis.speak(u)}catch{}};
+  return{ctx,renew,play,open,kira,say,hush(){BGM.quiet(0);try{speechSynthesis.cancel()}catch{}},sound(x){on=x;if(!x)this.hush();BGM.sound(x)},calm}})();

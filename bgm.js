@@ -8,7 +8,7 @@ self.BGM=(()=>{
     {n:'ラインダンス',bpm:148,b:4,st:'swing',c:'C A7 Dm G7 C A7 Dm G7 C C7 F Fm C A7 Dm G7',m:'- .5 G4 .5 C5 .5 D5 .5 E5 1 G5 1|- .5 E5 .5 G5 .5 A5 .5 G5 1 C#5 1|D5 .5 F5 .5 A5 1 F5 .5 D5 .5 A4 1|B4 .5 D5 .5 F5 1 D5 2|- .5 G4 .5 C5 .5 D5 .5 E5 1 G5 1|A5 1.5 G5 .5 E5 1 C#5 1|D5 .5 E5 .5 F5 .5 A5 .5 C6 1 A5 1|B5 1 G5 1 F5 .5 D5 .5 B4 1|C5 1 E5 .5 G5 1.5 E5 1|Bb5 1 G5 .5 E5 1.5 C5 1|A5 1 F5 .5 C5 1.5 F5 1|Ab5 1 F5 .5 C5 1.5 F5 1|E5 .5 G5 .5 C6 1 G5 1 E5 1|E5 .5 G5 .5 A5 1 G5 1 C#5 1|D5 1 F5 1 E5 .5 D5 .5 A4 1|G4 .5 B4 .5 D5 .5 F5 .5 D5 1 G4 1'},
     {n:'ばらの タンゴ',bpm:118,b:4,st:'tango',c:'Am Am Dm Dm E7 E7 Am Am A7 Dm G7 C F Dm E7 Am',m:'A4 1.5 B4 .5 C5 1 E5 1|A5 1.5 G#5 .5 A5 2|F5 1.5 E5 .5 D5 1 F5 1|A5 3 - 1|G#5 1.5 F5 .5 E5 1 D5 1|B4 1 D5 1 G#4 1 B4 1|C5 1.5 D5 .5 E5 1 C5 1|A4 3 - 1|C#5 1 E5 1 G5 1.5 E5 .5|F5 3 D5 1|B4 1 D5 1 F5 1.5 D5 .5|E5 3 G5 1|A5 1.5 G5 .5 F5 1 C5 1|F5 1.5 E5 .5 D5 1 A4 1|B4 1 E5 1 G#5 1 B5 1|A5 2 A4 1 - 1'},
     {n:'ほしの だいかいだん',bpm:96,b:4,st:'ballad',c:'C G Am Em F C Dm G7 C E7 Am C7 F G7 C C',m:'E5 2 G5 1 E5 1|D5 3 B4 1|C5 2 E5 1 A5 1|G5 3 E5 1|F5 1.5 G5 .5 A5 1 C6 1|G5 2 E5 1 C5 1|D5 1.5 E5 .5 F5 1 A5 1|G5 3 G4 1|E5 2 G5 1 C6 1|B5 3 G#5 1|A5 2 C6 1 A5 1|G5 2 Bb5 1 G5 1|A5 1.5 G5 .5 F5 1 A5 1|G5 1 F5 1 D5 1 B4 1|C5 2 E5 1 G5 1|C5 3 - 1'}];
-  const KEYS=[-2,0,2,3],LEAD=['brass','flute','strings'],SR=32000,TAIL=2,VOL=.26;
+  const KEYS=[-1,0,0,1],LEAD=['brass','flute','strings'],SR=24000,TAIL=2,VOL=.26;
   const P={C:0,D:2,E:4,F:5,G:7,A:9,B:11},midi=s=>12*(+s.slice(-1)+1)+P[s[0]]+(s[1]==='#'?1:s[1]==='b'?-1:0),hz=n=>440*2**((n-69)/12);
   const chord=s=>{const r=P[s[0]],q=s.slice(1);return{r,t:[0,q[0]==='m'?3:4,7].concat(q.includes('7')?[10]:[]).map(x=>(r+x)%12)}};
 
@@ -44,15 +44,21 @@ self.BGM=(()=>{
     const r=(await o.startRendering()).getChannelData(0),y=new Float32Array(N);for(let k=0;k<r.length;k++)y[k%N]+=r[k];
     let pk=0,e=0;for(const z of y){pk=Math.max(pk,Math.abs(z));e+=z*z}const v=Math.min(.95/pk,.14/Math.sqrt(e/N));for(let k=0;k<N;k++)y[k]*=v;return y} // どの曲も 同じくらいの 大きさに そろえる
 
-  let on=false,want=false,now=null,last=-1,job=0,timer=0,making=0,duck=1;
-  const fade=f=>{if(!now)return;const{s,g}=now,t=s.context.currentTime;now=null;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+f);s.stop(t+f+.05)},stop=f=>{job++;making=0;clearTimeout(timer);timer=0;fade(f)};
-  async function play(){const ac=FX.ctx();if(!ac||!on||document.hidden)return;const j=++job;making=j;let i;do i=Math.floor(Math.random()*SONGS.length);while(i===(now?.i??last));
-    try{const y=await render(i,KEYS[Math.floor(Math.random()*KEYS.length)],LEAD[Math.floor(Math.random()*LEAD.length)]);if(j!==job||!on||document.hidden)return;
-      fade(.5);const b=ac.createBuffer(1,y.length,SR);b.getChannelData(0).set(y);const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime;s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(VOL*duck,t+.8);s.connect(g).connect(ac.destination);s.start(t);now={s,g,i};last=i}catch{}finally{if(making===j)making=0}}
-  // 音は、画面に さわってからでないと 鳴らせない（iPadの きまり）。さわった時に 動き出す
-  const wake=()=>{want=true;if(!on||document.hidden)return;const ac=FX.ctx();if(ac&&!now&&!timer&&!making)next(0)};
+  /* 鳴らす。曲は 1回だけ組み立てて 取っておく（5曲で 約16MB）。高さは 回す速さで すこし変える */
+  let on=false,want=false,now=null,last=-1,prev=-1,job=0,timer=0,making=0,duck=1,dt=0,bad=false,seen=-1,still=0;const made=[];
+  const fade=f=>{if(!now)return;const{s,g}=now;now=null;try{const t=s.context.currentTime;s.onended=null;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+f);s.stop(t+f+.05)}catch{}},stop=f=>{job++;making=0;clearTimeout(timer);timer=0;fade(f)};
+  const song=async i=>{if(!made[i]){const y=await Promise.race([render(i,0,LEAD[Math.floor(Math.random()*LEAD.length)]),new Promise((_,n)=>setTimeout(n,12000,Error('slow')))]),b=new AudioBuffer({length:y.length,numberOfChannels:1,sampleRate:SR});b.getChannelData(0).set(y);made[i]=b}return made[i]};
+  async function play(){if(!FX.ctx()||!on||document.hidden)return;const j=++job,ng=now?.i??last;making=j;let i;do i=Math.floor(Math.random()*SONGS.length);while(i===ng||i===prev);
+    try{let b;try{b=await song(i)}catch{i=made.findIndex((x,k)=>x&&k!==ng);if(i<0)i=made.findIndex(x=>x);b=made[i]} // 作れない時は、もう作ってある曲にする
+      if(j!==job||!on||document.hidden||!b)return;const ac=FX.ctx(),s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime;s.buffer=b;s.loop=true;s.playbackRate.value=2**(KEYS[Math.floor(Math.random()*KEYS.length)]/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(VOL*duck,t+.8);s.connect(g).connect(ac.destination);s.start(t);
+      fade(.5);now={s,g,i};if(i!==last)prev=last;last=i;s.onended=()=>{if(now?.s===s)now=null}}catch{}finally{if(making===j)making=0}}
   function next(w=300){if(!want||!on)return;clearTimeout(timer);timer=setTimeout(()=>{timer=0;play()},w)}
+  // 音は、画面に さわってからでないと 鳴らせない（iPadの きまり）。さわった時に 動き出す。止まっていたら、さわった時に 音の出口から 作り直す
+  const wake=()=>{want=true;if(!on||document.hidden)return;if(bad){bad=false;still=0;stop(0);FX.renew()}if(FX.ctx()&&!now&&!timer&&!making)next(0)};
+  // 見はり。音の時計が 進んでいなければ、止まっている
+  setInterval(()=>{if(!on||!want||document.hidden)return;const ac=FX.ctx();if(!ac)return;const t=ac.currentTime;still=t===seen?still+1:0;seen=t;bad=still>=2;if(!bad&&!now&&!timer&&!making)next(0)},1500);
   for(const e of['pointerup','touchend','click'])addEventListener(e,wake,{capture:true,passive:true});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(.05)});addEventListener('pagehide',()=>stop(.05));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop(.05);bad=want}});addEventListener('pagehide',()=>{stop(.05);bad=want});
+  const vol=()=>{if(!now)return;try{const t=now.s.context.currentTime,g=now.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(VOL*duck,t+.25)}catch{}};
   return{next,render,SONGS,get now(){return now?.i??-1},sound(x){on=x;if(!x)stop(.08);else if(want&&!now)next(0)},
-    quiet(x){duck=x?.3:1;if(now){const t=now.s.context.currentTime,g=now.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(VOL*duck,t+.25)}}}})();
+    quiet(ms){clearTimeout(dt);duck=ms?.3:1;vol();if(ms)dt=setTimeout(()=>{duck=1;vol()},ms)}}})(); // 読み上げの 終わりの合図が 来なくても、時間で もどす
