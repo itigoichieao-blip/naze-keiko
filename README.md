@@ -16,6 +16,7 @@
 | `strokes.js` | 書き順の線（KanjiVG、CC BY-SA 3.0） |
 | `stars.js` `art.js` | キャラクターの絵（自作） |
 | `app.js` `pad.js` `fx.js` `style.css` | 進め方、手書きのマス、演出、見た目 |
+| `bgm.js` | BGM（自作の5曲。端末の中で組み立てる） |
 | `prints/` | 印刷用のPDF |
 
 素材の条件は `LICENSES.md` にあります。
